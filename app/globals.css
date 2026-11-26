@@ -1,0 +1,170 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --background: #f5f7f6;
+  --foreground: #18231e;
+  --muted: #748078;
+  --border: #e7ece9;
+  --emerald: #07875d;
+  --sidebar: #12231d;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: Arial, Helvetica, sans-serif;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #101a15;
+  --foreground: #e6eee9;
+  --muted: #a4b2aa;
+  --border: #2b3a32;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+:root[data-theme="dark"] body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+:root[data-theme="dark"] :is(
+  [class~="bg-white"],
+  [class*="bg-[#f"],
+  [class*="bg-[#e"],
+  [class*="bg-[#d"],
+  [class*="bg-[#c"],
+  [class*="bg-[#b"],
+  [class*="bg-[#a"]
+) {
+  background-color: #18251f !important;
+}
+
+:root[data-theme="dark"] :is(
+  [class*="text-[#1"],
+  [class*="text-[#2"],
+  [class*="text-[#3"],
+  [class*="text-[#4"],
+  [class*="text-[#5"],
+  [class*="text-[#6"],
+  [class*="text-[#7"],
+  [class*="text-[#8"],
+  [class*="text-[#9"]
+) {
+  color: #d3ded7 !important;
+}
+
+:root[data-theme="dark"] :is(
+  [class*="text-[#07875d"],
+  [class*="text-[#08734f"]
+) {
+  color: #53d39a !important;
+}
+
+:root[data-theme="dark"] :is(
+  [class*="border-[#e"],
+  [class*="border-[#d"],
+  [class*="border-[#c"],
+  [class*="border-[#f"]
+) {
+  border-color: #2b3a32 !important;
+}
+
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] select {
+  color-scheme: dark;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: #d3f0e2;
+  color: #12392a;
+}
+
+.receipt-print-root {
+  margin: 0 auto;
+  background: white;
+  padding: 28px;
+  color: #000;
+}
+
+.receipt-thermal {
+  width: 72mm;
+}
+
+.receipt-a4 {
+  width: 190mm;
+  min-height: 255mm;
+}
+
+@media print {
+  @page {
+    margin: 8mm;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .receipt-print-root,
+  .receipt-print-root * {
+    visibility: visible !important;
+  }
+
+  .receipt-print-root {
+    position: fixed !important;
+    inset: 0 auto auto 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #000 !important;
+    background: #fff !important;
+  }
+
+  .receipt-thermal {
+    width: 72mm !important;
+    font-size: 9px !important;
+  }
+
+  .receipt-a4 {
+    width: 190mm !important;
+    min-height: 0 !important;
+  }
+
+  .receipt-print-root table {
+    width: 100% !important;
+    min-width: 0 !important;
+    border-collapse: collapse;
+    font-size: 8px !important;
+  }
+
+  .receipt-print-root th,
+  .receipt-print-root td {
+    padding: 3px 2px !important;
+  }
+
+  .receipt-print-root h3 {
+    font-size: 14px !important;
+  }
+
+  .receipt-print-root p {
+    font-size: 8px !important;
+  }
+}
