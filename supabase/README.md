@@ -33,6 +33,21 @@ Public Auth sign-up is disabled by design. Create or invite the initial operator
 
 After the first pharmacy is created, Admins can invite users from `/user-management`; configure hosted SMTP and the Vercel server-only `SUPABASE_SERVICE_ROLE_KEY` first.
 
+## Local test seed
+
+The local/disposable seed is `supabase/seed.sql`. It creates two pharmacy tenants, four test Auth accounts, memberships for Admin and Cashier roles, and linked records for every public application table. It is intended for local reset and disposable test projects only; do not load it into production.
+
+Local login accounts use this test password:
+
+| Role | Email | Password |
+|---|---|---|
+| Central pharmacy Admin | `admin@pakpharmacy.test` | `PakPharmacy#2026` |
+| Central pharmacy Cashier | `cashier@pakpharmacy.test` | `PakPharmacy#2026` |
+| North pharmacy Admin | `admin2@pakpharmacy.test` | `PakPharmacy#2026` |
+| North pharmacy Cashier | `cashier2@pakpharmacy.test` | `PakPharmacy#2026` |
+
+Run the seed only through an isolated local or disposable Supabase project. Docker is required for a complete local reset and migration/seed validation.
+
 ## Deactivated pharmacies
 
 The `20261126125000_prevent_inactive_pharmacy_access.sql` migration excludes inactive pharmacies from the admin authorization predicate and removes tenant-admin permission to update `pharmacies.is_active`. Reactivation is intentionally unavailable through the tenant application and must be performed by an authorized trusted operator. Reverting this migration restores tenant-admin access to inactive pharmacy data and the ability to reactivate it.

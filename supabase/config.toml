@@ -69,9 +69,9 @@ enabled = true
 schema_paths = []
 
 [db.seed]
-# This project has no seed file. Test fixtures must be explicit, not applied by default.
-enabled = false
-sql_paths = []
+# Test fixtures are loaded from seed.sql only for local/disposable databases.
+enabled = true
+sql_paths = ["./seed.sql"]
 
 [db.network_restrictions]
 # Enable management of network restrictions.

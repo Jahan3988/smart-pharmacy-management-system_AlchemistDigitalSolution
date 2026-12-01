@@ -18,6 +18,7 @@ import { loadPharmacyReportsAction } from "@/app/reports/actions";
 import type { PharmacyReports } from "@/lib/reports";
 import { formatCurrency } from "@/lib/format-currency";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Download, Printer } from "lucide-react";
 
 const fieldClass =
   "h-10 rounded-xl border border-[#dfe7e2] bg-white px-3 text-sm text-[#24352b] outline-none focus:border-[#07875d] focus:ring-2 focus:ring-[#07875d]/15";
@@ -90,8 +91,59 @@ export function ReportsDashboard({
   const expiry = reports.expiry_report;
   const purchases = reports.purchase_report;
 
+  function csvCell(value: string | number | null | undefined) {
+    const text = value === null || value === undefined ? "" : String(value);
+    return `"${text.replaceAll('"', '""')}"`;
+  }
+
+  function exportCsv() {
+    const rows: Array<Array<string | number>> = [
+      ["Financial and stock report", reports.start_date, reports.end_date],
+      ["Metric", "Value"],
+      ["Sales count", profit.sales_count],
+      ["Net sales revenue", profit.sales_revenue],
+      ["Customer refunds", profit.customer_refunds],
+      ["Net revenue", profit.net_revenue],
+      ["Gross profit / net profit before operating expenses", profit.gross_profit],
+      ["Cost of goods sold", profit.net_cost_of_goods_sold],
+      ["Tax collected", profit.tax_collected],
+      ["Net collections", profit.net_collections],
+      ["Unexpired stock quantity", stock.unexpired_quantity],
+      ["Unexpired stock value", stock.unexpired_value],
+      ["Expired stock quantity", stock.expired_quantity],
+      ["Expired stock value", stock.expired_value],
+      ["Purchase orders", purchases.purchase_order_count],
+      ["Ordered value", purchases.ordered_value],
+      ["Received quantity", purchases.received_quantity],
+      ["Received value", purchases.received_value],
+      ["Supplier return value", purchases.supplier_return_value],
+      [],
+      ["Cashier", "Sales", "Sales revenue", "Collections", "Refunds", "Returns processed"],
+      ...reports.cashier_performance.map((row) => [
+        row.cashier_name,
+        row.sales_count,
+        row.sales_revenue,
+        row.collections,
+        row.refunds_processed,
+        row.returns_processed,
+      ]),
+    ];
+    const csv = rows
+      .map((row) => row.map((value) => csvCell(value)).join(","))
+      .join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `pak-pharmacy-report-${reports.start_date}-to-${reports.end_date}.csv`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  }
+
   return (
-    <div className="space-y-5">
+    <div className="reports-dashboard-root space-y-5">
       <Card>
         <CardContent className="flex flex-col justify-between gap-4 py-4 sm:flex-row sm:items-end">
           <div>
@@ -119,6 +171,24 @@ export function ReportsDashboard({
               {loading ? "Loading…" : "Apply"}
             </button>
           </form>
+          <div className="flex gap-2">
+            <button
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#e1e8e4] px-3 text-xs font-semibold text-[#34443b]"
+              onClick={exportCsv}
+              type="button"
+            >
+              <Download className="size-4" />
+              Export CSV
+            </button>
+            <button
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#e1e8e4] px-3 text-xs font-semibold text-[#34443b]"
+              onClick={() => window.print()}
+              type="button"
+            >
+              <Printer className="size-4" />
+              Print
+            </button>
+          </div>
         </CardContent>
         {error && <p className="px-5 pb-4 text-xs text-[#a6473d]" role="alert">{error}</p>}
       </Card>
@@ -128,6 +198,7 @@ export function ReportsDashboard({
         <Metric label="Customer refunds" value={formatCurrency(profit.customer_refunds, currency)} detail={`${profit.customer_return_count} completed return(s), excluding refunded tax`} />
         <Metric label="Net revenue" value={formatCurrency(profit.net_revenue, currency)} />
         <Metric label="Gross profit" value={formatCurrency(profit.gross_profit, currency)} detail="Net revenue less net cost of goods sold" />
+        <Metric label="Net profit" value={formatCurrency(profit.gross_profit, currency)} detail="Before recorded operating expenses; operating expense ledger unavailable" />
         <Metric label="Cost of goods sold" value={formatCurrency(profit.net_cost_of_goods_sold, currency)} detail={`${formatCurrency(profit.restocked_cost_reversal, currency)} reversed for restocked returns`} />
         <Metric label="Tax collected" value={formatCurrency(profit.tax_collected, currency)} detail="After customer-return tax refunds" />
         <Metric label="Net collections" value={formatCurrency(profit.net_collections, currency)} detail="Includes tax; after refunds" />

@@ -124,6 +124,15 @@ a {
     visibility: hidden !important;
   }
 
+  .reports-dashboard-root,
+  .reports-dashboard-root * {
+    visibility: visible !important;
+  }
+
+  .reports-dashboard-root {
+    position: static !important;
+  }
+
   .receipt-print-root,
   .receipt-print-root * {
     visibility: visible !important;
